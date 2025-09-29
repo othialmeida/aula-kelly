@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Coffee Store - Frete Grátis</title>
+    <!-- Configuração do Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuração da fonte Inter (padrão) -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f8f8;
+        }
+        /* Cor Melitta Vermelha */
+        .melitta-red {
+            background-color: #e50029;
+        }
+        /* Cor de fundo principal */
+        .header-bg {
+            background-color: #ffffff;
+        }
+        /* Estilo do botão "Podemos ajudar?" */
+        .help-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #1a1a1a;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 9999px;
+            font-weight: 600;
+            z-index: 50;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s;
+        }
+        .help-button:hover {
+            background-color: #333333;
+        }
+        /* Classe para exibir os modais */
+        .modal-active {
+            display: flex !important;
+        }
+    </style>
+    <!-- Configuração de cores Tailwind personalizadas -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'melitta-red': '#e50029',
+                        'melitta-gray': '#f4f4f4',
+                        'melitta-dark': '#303030',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen">
+
+    <!-- Botão Fixo "Podemos ajudar?" -->
+    <a href="#" class="help-button hidden sm:block">
+        Podemos ajudar?
+    </a>
+
+    <!-- 1. Top Bar (Frete Grátis) -->
+    <header class="melitta-red text-white py-2 text-center text-xs sm:text-sm font-medium tracking-wide shadow-md">
+        <p>FRETE GRÁTIS ACIMA DE R$399,00 PARA SUL E SUDESTE | PARCELAMENTO EM ATÉ 6X</p>
+    </header>
+
+    <!-- 2. Header Principal (Logo, Busca, Login, Carrinho) -->
+    <div class="header-bg shadow-sm sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+            
+            <!-- Logo -->
+            <div class="flex-shrink-0">
+                <img src="https://i0.wp.com/moderntimesmerch.com/wp-content/uploads/2025/05/NEW-COFFEE-MAIN-ASSETS-01.png?resize=4167%2C1921&ssl=1"0 alt="Logo New Coffee" class="h-8 sm:h-10">
+            </div>
+
+            <!-- Search Bar (Busca) -->
+            <div class="hidden lg:flex flex-1 max-w-xl mx-10">
+                <div class="relative w-full border border-gray-300 rounded-lg overflow-hidden flex items-center shadow-sm">
+                    <button class="p-3 text-gray-500 hover:text-melitta-dark transition duration-150" aria-label="Busca por voz">
+                        <!-- Ícone de Microfone -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>
+                        </svg>
+                    </button>
+                    <input type="text" id="search-input" placeholder="Digite aqui sua busca" class="w-full p-3 focus:outline-none text-gray-700 text-sm">
+                    <button id="search-button" class="p-3 bg-melitta-gray text-melitta-dark hover:bg-gray-200 transition duration-150" aria-label="Buscar" onclick="handleSearch()">
+                        <!-- Ícone de Lupa -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+                            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Login e Carrinho -->
+            <div class="flex items-center space-x-4 sm:space-x-6 text-sm text-melitta-dark">
+                <!-- Login/Cadastro/Sair -->
+                <a href="#" id="auth-link" class="flex flex-col items-center hover:text-melitta-red transition duration-150 group" onclick="handleAuthClick(event)">
+                    <!-- Ícone de Usuário -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    <span id="auth-state-text" class="text-xs mt-1 hidden sm:block text-gray-600">Login</span>
+                    <span id="auth-action-text" class="text-xs mt-0 font-semibold text-melitta-red hidden sm:block">Cadastre-se</span>
+                </a>
+                
+                <!-- Carrinho (Adicionado onclick para abrir o modal) -->
+                <a href="javascript:void(0)" onclick="openCartModal()" class="relative hover:text-melitta-red transition duration-150">
+                    <!-- Ícone de Carrinho -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+                        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 12.42a2 2 0 0 0 2 1.58h9.72a2 2 0 0 0 2-1.58L23 6H6"/>
+                    </svg>
+                    <!-- Contador de itens no carrinho -->
+                    <span id="cart-badge" class="absolute -top-1 -right-1 bg-melitta-red text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full font-bold leading-none ring-2 ring-white hidden">0</span>
+                </a>
+
+                <!-- Ícone de Busca para Mobile -->
+                <button class="lg:hidden text-melitta-dark hover:text-melitta-red transition duration-150" aria-label="Buscar (mobile)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. Navigation Bar (Categorias) - Visível apenas em Telas Maiores -->
+        <nav class="hidden sm:block border-t border-gray-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+                <div class="flex justify-center space-x-0 sm:space-x-12 lg:space-x-16 text-melitta-dark text-sm font-semibold">
+                    <a href="#" class="py-2 px-6 border-x border-gray-200 hover:text-melitta-red transition duration-150">CAFÉS</a>
+                    <a href="#" class="py-2 px-6 border-r border-gray-200 hover:text-melitta-red transition duration-150">ACESSÓRIOS</a>
+                    <a href="#" class="py-2 px-6 border-r border-gray-200 hover:text-melitta-red transition duration-150">POR OCASIÃO</a>
+                    <a href="#" class="py-2 px-6 border-r border-gray-200 hover:text-melitta-red transition duration-150">KITS</a>
+                </div>
+            </div>
+        </nav>
+    </div>
+    
+    <!-- 4. Main Content / Hero Banner -->
+    <main class="max-w-full mx-auto px-0 pt-0">
+        <div class="relative w-full overflow-hidden">
+            <!-- Usando um Placeholder que simula o banner completo -->
+            <div class="bg-gray-100 min-h-[400px] flex items-center justify-center relative p-4 sm:p-8 rounded-lg">
+                
+                <!-- Imagem de Fundo (Simulada para manter a estética do banner) -->
+                <img 
+                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTz6VimphiwcSjy_FPEjcSs8_poRWGxuemFpQ&s" 
+                    alt="Fundo decorativo do banner" 
+                    class="absolute inset-0 w-full h-full object-cover opacity-50"
+                >
+                
+                <!-- Conteúdo do Banner -->
+                <div class="relative flex flex-col lg:flex-row items-center justify-center w-full max-w-7xl mx-auto z-10">
+                    
+                    <!-- Lado Esquerdo: Texto de Frete Grátis -->
+                    <div class="lg:w-1/3 p-4 sm:p-0 text-center lg:text-left">
+                        <h2 class="text-4xl sm:text-5xl font-extrabold text-melitta-red mb-4 tracking-tight leading-tight">
+                            <span class="text-6xl sm:text-7xl">FRETE GRÁTIS</span>
+                        </h2>
+                        <p class="text-lg sm:text-xl font-semibold text-melitta-dark mb-4">
+                            PARA AS REGIÕES SUL E SUDESTE NAS COMPRAS ACIMA DE R$149,00.
+                        </p>
+                        <p class="text-2xl sm:text-3xl font-bold text-melitta-red bg-white inline-block py-1 px-3 rounded-md shadow-lg">
+                            APENAS NOS DIAS 26, 27 E 28/9. APROVEITE!
+                        </p>
+                        <!-- Simulação do caminhãozinho (usando SVG) -->
+                        <div class="text-melitta-red inline-block mt-4 lg:mt-0 lg:absolute lg:-top-16 lg:left-0">
+                             <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-16 h-16">
+                                <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a2 2 0 0 0-1.8-2L16 10"/><path d="M12 10a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-4z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <!-- Lado Direito: Produtos (Simulados) -->
+                    <div class="lg:w-2/3 flex justify-center items-center mt-6 lg:mt-0 p-4 space-x-4">
+                        <!-- Chaleira/Bule -->
+                        <img src="https://tse2.mm.bing.net/th/id/OIP._RmyI_3yEqEO8xOXkZmTCQHaJ4?pid=Api&P=0&h=180" alt="Bule New Coffee" class="w-1/4 max-w-[150px] object-contain hidden md:block rounded-lg shadow-xl">
+                        <!-- Caneca -->
+                        <img src="https://tse3.mm.bing.net/th/id/OIP.pcXCcWLQXZkI3Qm2vkznVAHaHa?pid=Api&P=0&h=180" alt="Caneca New Coffee" class="w-1/6 max-w-[80px] object-contain rounded-lg shadow-xl">
+                        <!-- French Press -->
+                        <img src="https://tse1.mm.bing.net/th/id/OIP.8KhxhySaeBQW27fduFesyAHaHV?pid=Api&P=0&h=180" alt="French Press" class="w-1/5 max-w-[120px] object-contain rounded-lg shadow-xl">
+                        <!-- Pacote de Café -->
+                        <img src="https://tse1.mm.bing.net/th/id/OIP.xtoARYK3GBW77jJcRoaQsAHaHd?pid=Api&P=0&h=180" alt="Café Original New Coffee" class="w-1/4 max-w-[150px] object-contain rounded-lg shadow-xl">
+                        <!-- Jarra de Vidro com Café -->
+                        <img src="https://m.media-amazon.com/images/I/81P7JQh4BuL._AC_SL1500_.jpg" alt="Jarra de Vidro com Café" class="w-1/5 max-w-[130px] object-contain hidden sm:block rounded-lg shadow-xl">
+                    </div>
+                    
+                    <!-- Navegação do Banner (setas) -->
+                    <button class="absolute left-2 sm:left-4 top-1/2 transform -translate-y-1/2 text-melitta-dark bg-white/70 p-2 rounded-full hover:bg-white/90 transition z-20" aria-label="Anterior">
+                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+                            <path d="m15 18-6-6 6-6"/>
+                        </svg>
+                    </button>
+                    <button class="absolute right-2 sm:right-4 top-1/2 transform -translate-y-1/2 text-melitta-dark bg-white/70 p-2 rounded-full hover:bg-white/90 transition z-20" aria-label="Próximo">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+                            <path d="m9 18 6-6-6-6"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Exemplo de Conteúdo Abaixo do Banner -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 mb-20">
+        <h2 class="text-3xl font-bold text-gray-800 mb-6">Destaques da Semana</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <!-- Card de Produto Simulado 1: Café Especial Reserva -->
+            <div class="bg-white p-4 rounded-lg shadow-lg hover:shadow-xl transition duration-300">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTmC27xNcyoaYPautjDnNorYEDXiGtl3qZYzw&s" alt="Produto 1" class="w-full h-auto rounded-md mb-4">
+                <p class="text-sm text-gray-500">Café</p>
+                <h3 class="font-semibold text-gray-900 mb-2">Café Especial Reserva</h3>
+                <div class="flex items-center justify-between mt-3">
+                    <p class="text-xl font-bold text-melitta-red">R$ 49,90</p>
+                    <button onclick="handleAddToCart('Café Especial Reserva', 49.90, 'cafe-reserva')" class="bg-melitta-red text-white text-xs font-semibold px-3 py-2 rounded-full hover:bg-red-700 transition duration-300 shadow-md flex items-center space-x-1">
+                        <!-- Icone de Caixa -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4H6z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+                        </svg>
+                        <span>Comprar</span>
+                    </button>
+                </div>
+            </div>
+             <!-- Card de Produto Simulado 2: Filtro de Pano Clássico -->
+            <div class="bg-white p-4 rounded-lg shadow-lg hover:shadow-xl transition duration-300">
+                <img src="https://uniquecafes.com.br/wp-content/uploads/2024/03/Barista-preparando-cafe-no-coador-de-pano.webp" alt="Produto 2" class="w-full h-auto rounded-md mb-4">
+                <p class="text-sm text-gray-500">Acessório</p>
+                <h3 class="font-semibold text-gray-900 mb-2">Filtro de Pano Clássico</h3>
+                <div class="flex items-center justify-between mt-3">
+                    <p class="text-xl font-bold text-melitta-red">R$ 19,90</p>
+                    <button onclick="handleAddToCart('Filtro de Pano Clássico', 19.90, 'filtro-pano')" class="bg-melitta-red text-white text-xs font-semibold px-3 py-2 rounded-full hover:bg-red-700 transition duration-300 shadow-md flex items-center space-x-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4H6z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+                        </svg>
+                        <span>Comprar</span>
+                    </button>
+                </div>
+            </div>
+             <!-- Card de Produto Simulado 3: Kit Prensa Francesa -->
+            <div class="bg-white p-4 rounded-lg shadow-lg hover:shadow-xl transition duration-300">
+                <img src="data:image/jpeg;base64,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" alt="Produto 3" class="w-full h-auto rounded-md mb-4">
+                <p class="text-sm text-gray-500">Kit</p>
+                <h3 class="font-semibold text-gray-900 mb-2">Kit Prensa Francesa</h3>
+                <div class="flex items-center justify-between mt-3">
+                    <p class="text-xl font-bold text-melitta-red">R$ 189,90</p>
+                    <button onclick="handleAddToCart('Kit Prensa Francesa', 189.90, 'kit-prensa')" class="bg-melitta-red text-white text-xs font-semibold px-3 py-2 rounded-full hover:bg-red-700 transition duration-300 shadow-md flex items-center space-x-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4H6z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+                        </svg>
+                        <span>Comprar</span>
+                    </button>
+                </div>
+            </div>
+             <!-- Card de Produto Simulado 4: Acessórios para Viagem -->
+            <div class="bg-white p-4 rounded-lg shadow-lg hover:shadow-xl transition duration-300">
+                <img src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/25/f5/43/56/capuccino-delicioso-lugar.jpg?w=1100&h=1100&s=1" alt="Produto 4" class="w-full h-auto rounded-md mb-4">
+                <p class="text-sm text-gray-500">Ocasião</p>
+                <h3 class="font-semibold text-gray-900 mb-2">Acessórios para Viagem</h3>
+                <div class="flex items-center justify-between mt-3">
+                    <p class="text-xl font-bold text-melitta-red">R$ 99,90</p>
+                    <button onclick="handleAddToCart('Acessórios para Viagem', 99.90, 'acessorios-viagem')" class="bg-melitta-red text-white text-xs font-semibold px-3 py-2 rounded-full hover:bg-red-700 transition duration-300 shadow-md flex items-center space-x-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4H6z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+                        </svg>
+                        <span>Comprar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal de Status para substituir alerts() -->
+    <div id="status-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-lg shadow-2xl max-w-sm w-full">
+            <h3 id="modal-title" class="text-xl font-bold mb-3 text-melitta-dark"></h3>
+            <p id="modal-message" class="text-gray-700 mb-4"></p>
+            <button id="modal-close-button" class="w-full bg-melitta-red text-white py-2 rounded-md font-semibold hover:bg-red-700 transition">Fechar</button>
+        </div>
+    </div>
+
+    <!-- NOVO: Modal do Carrinho de Compras -->
+    <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <!-- O modal abre no centro da tela e é maior para telas grandes -->
+        <div class="bg-white p-6 rounded-lg shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6 border-b pb-3">
+                <h3 class="text-2xl font-bold text-melitta-dark">Seu Carrinho de Compras</h3>
+                <!-- Botão de Fechar Modal do Carrinho -->
+                <button onclick="closeCartModal()" class="text-gray-500 hover:text-melitta-red transition">
+                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+                        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Lista de Itens do Carrinho -->
+            <div id="cart-items-container" class="space-y-4">
+                <!-- Itens serão renderizados aqui pelo JavaScript -->
+            </div>
+
+            <!-- Resumo e Checkout -->
+            <div id="cart-summary" class="mt-6 pt-4 border-t border-dashed border-gray-300">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-lg font-semibold text-gray-700">Total:</span>
+                    <span id="cart-total" class="text-2xl font-bold text-melitta-red">R$ 0,00</span>
+                </div>
+                <!-- BOTÃO DE CHECKOUT CORRIGIDO: showModal agora é acessível globalmente -->
+                <button onclick="showModal('Finalizar Compra', 'Obrigado por comprar! Esta é uma demonstração, a funcionalidade de checkout não está implementada.')" class="w-full bg-melitta-red text-white py-3 rounded-md font-semibold text-lg hover:bg-red-700 transition shadow-lg">
+                    Finalizar Compra
+                </button>
+                <button onclick="closeCartModal()" class="w-full mt-2 text-melitta-dark py-2 rounded-md font-medium hover:bg-gray-100 transition">
+                    Continuar Comprando
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Script de Inicialização e Lógica de Autenticação e Carrinho -->
+    <script type="module">
+        // Importações do Firebase
+        import { initializeApp, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configurações e Variáveis Globais (fornecidas pelo ambiente)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let auth;
+        let db;
+        let currentUserId = null;
+        
+        // Estado Global do Carrinho: Array de objetos { id, name, price, quantity }
+        let cartItems = []; 
+
+        // Referências DOM
+        const authLink = document.getElementById('auth-link');
+        const authStateText = document.getElementById('auth-state-text');
+        const authActionText = document.getElementById('auth-action-text');
+        const statusModal = document.getElementById('status-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+        const modalCloseButton = document.getElementById('modal-close-button');
+        const cartBadge = document.getElementById('cart-badge'); 
+        const cartModal = document.getElementById('cart-modal'); // Novo modal de carrinho
+        const cartItemsContainer = document.getElementById('cart-items-container');
+        const cartTotalDisplay = document.getElementById('cart-total');
+
+        // Referências DOM para Pesquisa
+        const searchInput = document.getElementById('search-input');
+        
+        // --- Funções do Modal de Status (EXPOSTA GLOBALMENTE) ---
+
+        /**
+         * Exibe o modal com uma mensagem de status.
+         * @param {string} title - Título da mensagem.
+         * @param {string} message - Corpo da mensagem.
+         */
+        window.showModal = function(title, message) {
+            modalTitle.textContent = title;
+            modalMessage.innerHTML = message;
+            statusModal.classList.add('modal-active');
+        }
+
+        // --- Funções do Carrinho de Compras ---
+        
+        /**
+         * Atualiza o contador de itens no carrinho na UI.
+         */
+        function updateCartUI() {
+            // Calcula a contagem total de itens (soma das quantidades)
+            const totalCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
+            if (cartBadge) {
+                cartBadge.textContent = totalCount;
+                // Exibe o badge se houver itens no carrinho, esconde se estiver vazio
+                cartBadge.classList.toggle('hidden', totalCount === 0);
+            }
+            return totalCount;
+        }
+
+        /**
+         * Renderiza o conteúdo do carrinho no modal.
+         */
+        function renderCart() {
+            const totalCount = updateCartUI();
+            
+            if (totalCount === 0) {
+                cartItemsContainer.innerHTML = '<p class="text-center text-gray-500 py-8">Seu carrinho está vazio. Adicione alguns produtos Melitta!</p>';
+                cartTotalDisplay.textContent = 'R$ 0,00';
+                return;
+            }
+
+            let totalValue = 0;
+            let itemsHtml = '';
+
+            cartItems.forEach(item => {
+                const subtotal = item.price * item.quantity;
+                totalValue += subtotal;
+                
+                // Formatação de moeda BRL
+                const priceBRL = item.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                const subtotalBRL = subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+                itemsHtml += `
+                    <div class="flex items-center space-x-4 border-b pb-4 last:border-b-0 last:pb-0">
+                        <!-- Imagem do Produto (Placeholder) -->
+                        <img src="https://placehold.co/80x80/e50029/ffffff?text=P" alt="${item.name}" class="rounded-md object-cover">
+                        
+                        <div class="flex-1 min-w-0">
+                            <p class="font-semibold text-melitta-dark">${item.name}</p>
+                            <p class="text-sm text-gray-600">${priceBRL} por unidade</p>
+                            <p class="text-sm font-medium text-melitta-red">Subtotal: ${subtotalBRL}</p>
+                        </div>
+
+                        <div class="flex flex-col items-end space-y-2">
+                            <!-- Controles de Quantidade -->
+                            <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden">
+                                <!-- Funções handleUpdateQuantity e handleRemoveItem agora são globais -->
+                                <button onclick="handleUpdateQuantity('${item.id}', -1)" class="p-1.5 hover:bg-gray-100 transition disabled:opacity-50 disabled:cursor-not-allowed" ${item.quantity <= 1 ? 'disabled' : ''}>-</button>
+                                <span class="px-3 text-sm font-medium">${item.quantity}</span>
+                                <button onclick="handleUpdateQuantity('${item.id}', 1)" class="p-1.5 hover:bg-gray-100 transition">+</button>
+                            </div>
+                            <!-- Botão de Remover -->
+                            <button onclick="handleRemoveItem('${item.id}')" class="text-xs text-gray-500 hover:text-melitta-red transition underline">
+                                Remover
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            cartItemsContainer.innerHTML = itemsHtml;
+            cartTotalDisplay.textContent = totalValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        /**
+         * Lida com a abertura do modal do carrinho (EXPOSTA GLOBALMENTE).
+         */
+        window.openCartModal = function() {
+            renderCart();
+            cartModal.classList.add('modal-active');
+        }
+
+        /**
+         * Lida com o fechamento do modal do carrinho (EXPOSTA GLOBALMENTE).
+         */
+        window.closeCartModal = function() {
+            cartModal.classList.remove('modal-active');
+        }
+
+        /**
+         * Lida com a adição de um produto ao carrinho (EXPOSTA GLOBALMENTE).
+         */
+        window.handleAddToCart = function(name, price, id) {
+            const existingItemIndex = cartItems.findIndex(item => item.id === id);
+
+            if (existingItemIndex > -1) {
+                // Item já existe, apenas incrementa a quantidade
+                cartItems[existingItemIndex].quantity += 1;
+            } else {
+                // Adiciona novo item
+                cartItems.push({ id, name, price, quantity: 1 });
+            }
+            
+            updateCartUI();
+            showModal('Item Adicionado', `"${name}" foi adicionado ao seu carrinho.`);
+        }
+        
+        /**
+         * Atualiza a quantidade de um item no carrinho (EXPOSTA GLOBALMENTE).
+         */
+        window.handleUpdateQuantity = function(id, change) {
+            const itemIndex = cartItems.findIndex(item => item.id === id);
+
+            if (itemIndex > -1) {
+                const newQuantity = cartItems[itemIndex].quantity + change;
+                
+                if (newQuantity > 0) {
+                    cartItems[itemIndex].quantity = newQuantity;
+                } else if (newQuantity === 0) {
+                    // Se a quantidade for zero, remove o item
+                    handleRemoveItem(id);
+                    return;
+                }
+                
+                renderCart(); // Renderiza o carrinho para refletir a mudança
+            }
+        }
+        
+        /**
+         * Remove um item completamente do carrinho (EXPOSTA GLOBALMENTE).
+         */
+        window.handleRemoveItem = function(id) {
+            const itemIndex = cartItems.findIndex(item => item.id === id);
+            
+            if (itemIndex > -1) {
+                const removedItemName = cartItems[itemIndex].name;
+                cartItems.splice(itemIndex, 1);
+                
+                renderCart(); // Renderiza o carrinho para refletir a remoção
+                showModal('Item Removido', `"${removedItemName}" foi removido do seu carrinho.`);
+            }
+        }
+
+        // --- Funções de Autenticação e Lógica da Loja ---
+
+        /**
+         * Atualiza a UI do link de autenticação (Login/Sair).
+         * @param {Object|null} user - O objeto User do Firebase ou null.
+         */
+        function updateAuthUI(user) {
+            if (user) {
+                currentUserId = user.uid;
+                // Usuário logado
+                authStateText.textContent = 'Olá, Usuário';
+                // Mostra os 6 primeiros caracteres do UID
+                authActionText.textContent = 'Sair (UID: ' + currentUserId.substring(0, 6) + '...)'; 
+                authLink.setAttribute('data-action', 'signout');
+            } else {
+                currentUserId = null;
+                // Usuário deslogado
+                authStateText.textContent = 'Login';
+                authActionText.textContent = 'Cadastre-se';
+                authLink.setAttribute('data-action', 'signin');
+            }
+        }
+
+        /**
+         * Lida com o clique no link de autenticação (Login/Cadastro ou Sair) (EXPOSTA GLOBALMENTE).
+         */
+        window.handleAuthClick = async (event) => {
+            event.preventDefault();
+            const action = authLink.getAttribute('data-action');
+
+            if (action === 'signout') {
+                try {
+                    await signOut(auth);
+                    showModal('Deslogado', 'Você saiu da sua conta com sucesso.');
+                } catch (error) {
+                    console.error('Erro ao sair:', error);
+                    showModal('Erro ao Sair', 'Não foi possível sair. Tente novamente.');
+                }
+            } else if (action === 'signin') {
+                // Tenta logar usando o token fornecido ou de forma anônima.
+                try {
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                        showModal('Bem-vindo!', 'Você foi autenticado via token com sucesso! Seu status foi atualizado.');
+                    } else {
+                        await signInAnonymously(auth);
+                        showModal('Bem-vindo!', 'Você foi autenticado anonimamente com sucesso! Seu status foi atualizado.');
+                    }
+                    // A UI será atualizada pelo onAuthStateChanged
+                } catch (error) {
+                    console.error('Erro de autenticação:', error);
+                    showModal('Erro de Autenticação', 'Não foi possível entrar ou cadastrar. Código: ' + error.code);
+                }
+            }
+        };
+
+        /**
+         * Lida com a funcionalidade de pesquisa (EXPOSTA GLOBALMENTE).
+         */
+        window.handleSearch = function() {
+            const query = searchInput.value.trim();
+
+            if (query) {
+                // Simulação: Exibe o termo pesquisado no modal
+                showModal('Pesquisa Simples', `Pesquisando por: "${query}".`);
+            } else {
+                showModal('Pesquisa Vazia', 'Por favor, digite um termo para iniciar a pesquisa.');
+            }
+        }
+
+        /**
+         * Inicializa o Firebase.
+         */
+        function initFirebase() {
+            try {
+                // Configura o nível de log *antes* de inicializar a app, se possível, ou logo após.
+                setLogLevel('Debug');
+                console.log("Log de depuração do Firebase ativado.");
+                
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Listener de Mudança de Estado de Autenticação
+                onAuthStateChanged(auth, (user) => {
+                    updateAuthUI(user);
+                });
+
+                // Adicionar listener para tecla Enter no campo de busca 
+                searchInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        handleSearch();
+                    }
+                });
+
+                // Inicializa a UI do carrinho
+                updateCartUI(); 
+                
+            } catch (error) {
+                console.error("Erro na inicialização do Firebase:", error);
+                showModal('Erro Fatal', 'Não foi possível carregar os serviços do Firebase.');
+            }
+        }
+
+        // --- Lógica de Eventos ---
+
+        // Lógica do Modal de Status
+        modalCloseButton.addEventListener('click', () => {
+            statusModal.classList.remove('modal-active');
+        });
+        statusModal.addEventListener('click', (e) => {
+            if (e.target === statusModal) {
+                showModal.classList.remove('modal-active');
+            }
+        });
+
+        // Lógica do Modal de Carrinho (fechar ao clicar fora)
+        cartModal.addEventListener('click', (e) => {
+            if (e.target === cartModal) {
+                closeCartModal();
+            }
+        });
+
+
+        // Iniciar o aplicativo
+        window.onload = initFirebase;
+
+    </script>
+</body>
+</html>
